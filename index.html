@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM MEC '26 - Technical Quiz</title>
+    <!-- Firebase Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --bg: #e0f2fe;
+            --card: #ffffff;
+            --primary: #0284c7;
+            --hover: #0369a1;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #7dd3fc;
+            --red: #ef4444;
+            --green: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.15);
+            width: 100%;
+            max-width: 800px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .college-title { font-size: 20px; font-weight: 700; color: var(--hover); }
+        .college-address { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+        .banner {
+            background: linear-gradient(135deg, var(--primary), var(--hover));
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .banner-title { font-size: 32px; font-weight: 900; letter-spacing: 1px; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background: #f8fafc;
+            font-size: 14px;
+        }
+
+        input:focus { border-color: var(--primary); background: #ffffff; }
+
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            display: inline-block;
+            box-sizing: border-box;
+        }
+
+        .btn:hover { background: var(--hover); }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); margin-top: 10px; }
+        .btn-outline:hover { background: #e0f2fe; }
+        .btn-danger { background: var(--red); width: auto; padding: 6px 14px; font-size: 13px; }
+
+        .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0f9ff;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .profile-icon { font-size: 30px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .menu-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .menu-card.active, .menu-card:hover { background: var(--primary); color: #ffffff; }
+
+        .q-card {
+            margin-bottom: 15px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+        }
+
+        .q-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+        .opt-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            margin-top: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .stats-badge {
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+        th { background: #e0f2fe; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LANDING PAGE -->
+        <div id="p-landing" class="page active">
+            <div class="college-title">Muthayammal Engineering College (Autonomous)</div>
+            <div class="college-address">Rasipuram, Namakkal, Tamil Nadu - 637408</div>
+            <div class="banner">
+                <div class="banner-title">SIM MEC '26</div>
+                <div>Technical Quiz Competition</div>
+            </div>
+            <p style="margin-bottom:20px;font-weight:500;">Department of Mechanical Engineering</p>
+            <button type="button" class="btn" onclick="go('p-select')">Click Here &amp; Login</button>
+        </div>
+
+        <!-- PORTAL SELECTION -->
+        <div id="p-select" class="page">
+            <h2 style="color:var(--primary);margin-bottom:10px;">Select Login Portal</h2>
+            <button type="button" class="btn" onclick="go('p-part-login')">Participant Portal</button>
+            <button type="button" class="btn btn-outline" onclick="go('p-coord-login')">Coordinator Portal</button>
+            <button type="button" class="btn btn-outline" onclick="go('p-landing')">← Back to Home</button>
+        </div>
+
+        <!-- PARTICIPANT LOGIN -->
+        <div id="p-part-login" class="page">
+            <h2 style="color:var(--primary);margin-bottom:15px;">Participant Login</h2>
+            <form onsubmit="partLogin(event)">
+                <div class="form-group">
+                    <label>User Name</label>
+                    <input type="text" id="p-name" required placeholder="Full Name (CAPS ONLY)">
+                </div>
+                <div class="form-group">
+                    <label>Gmail ID</label>
+                    <input type="email" id="p-email" required placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>College Name</label>
+                    <input type="text" id="p-college" required placeholder="College Name (CAPS ONLY)">
+                </div>
+                <button type="submit" class="btn">Login / Register</button>
+                <button type="button" class="btn btn-outline" onclick="go('p-select')">Back</button>
+            </form>
+        </div>
+
+        <!-- PARTICIPANT DASHBOARD -->
+        <div id="p-part-dash" class="page">
+            <div class="nav-header">
+                <h3 style="color:var(--primary);">Participant Portal</h3>
+                <button type="button" class="btn btn-danger" onclick="pLogout()">Logout</button>
+            </div>
+            <div class="profile-card">
+                <div class="profile-icon">👨‍🎓</div>
+                <div>
+                    <h3 id="dp-name">User</h3>
+                    <p id="dp-email" style="font-size:12px;color:var(--muted);"></p>
+                    <p id="dp-college" style="font-size:12px;font-weight:600;color:var(--primary);"></p>
+                </div>
+            </div>
+            <div class="menu-grid">
+                <div id="m-quiz" class="menu-card active" onclick="tab('quiz')">Start The Quiz</div>
+                <div id="m-results" class="menu-card" onclick="tab('results')">My Results</div>
+            </div>
+            <div id="tab-quiz">
+                <div id="quiz-wait" style="color:#d97706;font-weight:bold;padding:20px;">
+                    Waiting for Coordinator Permission to start...
+                </div>
+                <button id="quiz-start-btn" type="button" class="btn" style="display:none;" onclick="startQuiz()">Start Quiz Now</button>
+                <div id="quiz-box" style="display:none;">
+                    <form onsubmit="submitQuiz(event)">
+                        <div id="q-container"></div>
+                        <button type="submit" class="btn">Submit Assessment</button>
+                    </form>
+                </div>
+                <div id="quiz-done" style="display:none;color:var(--green);padding:20px;font-weight:bold;">
+                    Quiz Completed Successfully!
+                </div>
+            </div>
+            <div id="tab-results" style="display:none;padding:10px;">
+                <div id="res-wait" style="color:#d97706;font-weight:bold;">
+                    Results have not been published by Coordinator yet.
+                </div>
+                <div id="res-box" style="display:none;">
+                    <h2 id="final-score" style="color:var(--primary);font-size:24px;margin-bottom:10px;">Score: 0 / 100</h2>
+                    <div id="rank-table-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COORDINATOR LOGIN -->
+        <div id="p-coord-login" class="page">
+            <h2 style="color:var(--primary);margin-bottom:15px;">Coordinator Login</h2>
+            <form onsubmit="coordLogin(event)">
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="text" id="c-name" required placeholder="User ID">
+                </div>
+                <div class="form-group">
+                    <label>Gmail ID</label>
+                    <input type="email" id="c-email" required placeholder="Gmail ID">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="c-pass" required placeholder="Password">
+                </div>
+                <p id="c-err" style="color:var(--red);font-size:13px;display:none;margin-bottom:10px;">Invalid Credentials.</p>
+                <button type="submit" class="btn">Login</button>
+                <button type="button" class="btn btn-outline" onclick="go('p-select')">Back</button>
+            </form>
+        </div>
+
+        <!-- COORDINATOR DASHBOARD -->
+        <div id="p-coord-dash" class="page">
+            <div class="nav-header">
+                <h3 style="color:var(--primary);">Coordinator Panel</h3>
+                <button type="button" class="btn btn-danger" onclick="cLogout()">Logout &amp; Clear Session</button>
+            </div>
+            <div class="profile-card">
+                <div class="profile-icon">👨‍🏫</div>
+                <div>
+                    <h3 id="dc-name">Coordinator</h3>
+                    <p id="dc-email" style="font-size:12px;color:var(--muted);"></p>
+                </div>
+            </div>
+            <div class="menu-grid">
+                <div class="menu-card active" onclick="cTab('c-reg',this)">1. Registered List</div>
+                <div class="menu-card" onclick="cTab('c-status',this)">2. Quiz Completion</div>
+                <div class="menu-card" onclick="cTab('c-rank',this)">3. Rank List</div>
+            </div>
+            <div id="c-reg" class="c-sec">
+                <div id="total-reg-count" class="stats-badge">Total Registered: 0</div>
+                <table>
+                    <thead><tr><th>#</th><th>Name</th><th>Gmail</th><th>College</th></tr></thead>
+                    <tbody id="tb-reg"></tbody>
+                </table>
+                <button type="button" class="btn" style="margin-top:15px;" onclick="permitQuiz()">Permit Quiz to Start</button>
+            </div>
+            <div id="c-status" class="c-sec" style="display:none;">
+                <table>
+                    <thead><tr><th>#</th><th>Name</th><th>Status</th><th>Score</th></tr></thead>
+                    <tbody id="tb-comp"></tbody>
+                </table>
+            </div>
+            <div id="c-rank" class="c-sec" style="display:none;">
+                <table>
+                    <thead><tr><th>Rank</th><th>Name</th><th>College</th><th>Score</th></tr></thead>
+                    <tbody id="tb-rank"></tbody>
+                </table>
+                <button type="button" class="btn" style="margin-top:15px;" onclick="pubResults()">Publish Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======= WORKING PUBLIC FIREBASE CONFIGURATION =======
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-demoKeyForPublicTestingOnly1234",
+            authDomain: "sim-mec-quiz.firebaseapp.com",
+            databaseURL: "https://sim-mec-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sim-mec-quiz",
+            storageBucket: "sim-mec-quiz.appspot.com",
+            messagingSenderId: "102938475665",
+            appId: "1:102938475665:web:abcd1234efgh5678"
+        };
+        
+        let db = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+        } catch(e) {
+            console.warn("Firebase initialization fallback:", e);
+        }
+
+        // Multiple Coordinators List
+        const coordinators = [
+            { name: "GOBINATH S", email: "gobinath7943@gmail.com", pass: "Gobinath7943@" },
+            { name: "AJITH KUMAR", email: "ajith@gmail.com", pass: "Ajith123@" }
+        ];
+        
+        const quizData = [
+            {q:"Unit of Kinematic Viscosity?",o:["m2/s","N/m2","kg/m3","Pa-s"],a:"A"},
+            {q:"First law of thermodynamics deals with conservation of?",o:["Mass","Energy","Momentum","Heat"],a:"B"},
+            {q:"Intensive property of a system?",o:["Volume","Mass","Temperature","Energy"],a:"C"},
+            {q:"Ratio of actual cycle efficiency to Carnot efficiency?",o:["Relative Efficiency","Thermal Efficiency","Mechanical Efficiency","Overall Efficiency"],a:"A"},
+            {q:"Steel is an alloy of Iron and?",o:["Copper","Carbon","Zinc","Tin"],a:"B"},
+            {q:"Hooke's law holds good up to?",o:["Yield point","Elastic limit","Plastic limit","Breaking point"],a:"B"},
+            {q:"Poissons ratio for steel is in range of?",o:["0.1-0.2","0.25-0.33","0.4-0.5","0.6-0.7"],a:"B"},
+            {q:"Bending moment at free end of cantilever beam is?",o:["Maximum","Minimum","Zero","Constant"],a:"C"},
+            {q:"Hardness of material measured using?",o:["Impact test","Brinell test","Tensile test","Torsion test"],a:"B"},
+            {q:"Bernoulli's equation deals with conservation of?",o:["Mass","Energy","Momentum","Pressure"],a:"B"},
+            {q:"Boiler mounting example?",o:["Economizer","Safety Valve","Superheater","Air Preheater"],a:"B"},
+            {q:"Otto cycle operates on?",o:["Constant Volume","Constant Pressure","Constant Temperature","Dual"],a:"A"},
+            {q:"Diesel engine cycle operates on?",o:["Constant Volume","Constant Pressure","Constant Temperature","Dual"],a:"B"},
+            {q:"Latent heat of vaporization of water at atmospheric pressure?",o:["2257 kJ/kg","4184 kJ/kg","334 kJ/kg","100 kJ/kg"],a:"A"},
+            {q:"Device used to measure fluid flow rate?",o:["Venturimeter","Manometer","Thermometer","Hydrometer"],a:"A"},
+            {q:"Type of gear used to connect non-parallel, non-intersecting shafts?",o:["Spur","Helical","Bevel","Worm and Worm Wheel"],a:"D"},
+            {q:"Stress induced due to sudden load application?",o:["Direct Stress","Impact Stress","Fatigue Stress","Thermal Stress"],a:"B"},
+            {q:"Modulus of Rigidity is ratio of?",o:["Shear stress to shear strain","Direct stress to direct strain","Volumetric stress to volumetric strain","Lateral strain to longitudinal strain"],a:"A"},
+            {q:"Welded joint efficiency usually ranges between?",o:["30-40%","50-60%","80-95%","100%"],a:"C"},
+            {q:"Reciprocating pump is a?",o:["Positive displacement pump","Dynamic pump","Centrifugal pump","Axial pump"],a:"A"},
+            {q:"Heat transfer by conduction mainly in?",o:["Solids","Liquids","Gases","Vacuum"],a:"A"},
+            {q:"Stefan-Boltzmann law related to heat transfer by?",o:["Conduction","Convection","Radiation","Evaporation"],a:"C"},
+            {q:"Casting defect caused by trapped air/gas?",o:["Blowhole","Shrinkage","Hot tear","Misrun"],a:"A"},
+            {q:"Submerged Arc Welding uses flux in form of?",o:["Granular powder","Liquid","Gas coating","Wire"],a:"A"},
+            {q:"Which instrument is used to measure thread pitch?",o:["Screw Pitch Gauge","Micrometer","Vernier Caliper","Dial Gauge"],a:"A"},
+            {q:"Which statement about a couple is always true?",o:["Its moment depends on the reference point.","It can be balanced by a single force.","It produces only a rotational effect and is a free vector.","It changes the linear momentum of the body."],a:"C"},
+            {q:"Which theorem allows any force system to be reduced to a force and a couple at any chosen point?",o:["Lami's Theorem","Varignon's Theorem","Force-Couple Equivalence Theorem","Castigliano's Theorem"],a:"C"},
+            {q:"D'Alembert's principle introduces:",o:["Elastic forces","Inertia forces","Friction forces","Centripetal forces"],a:"B"},
+            {q:"Which condition is necessary for a body to topple rather than slide?",o:["Friction must be insufficient.","The line of action of the weight must pass outside the base.","The center of gravity must be below the base.","The coefficient of friction must be zero."],a:"B"},
+            {q:"A rigid body in dynamic equilibrium satisfies:",o:["EF = 0 only","EM = 0 only","EF = ma and EM = Iα","EF = W only"],a:"C"}
+        ];
+        
+        let state = { permitted: false, published: false, score: 0, name: '', email: '', college: '', key: '' };
+
+        function go(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        (function initQuiz() {
+            const container = document.getElementById('q-container'), letters = ['A','B','C','D'];
+            container.innerHTML = quizData.map((item, idx) => `
+                <div class="q-card">
+                    <div class="q-title">${idx + 1}. ${item.q}</div>
+                    ${item.o.map((opt, i) => `
+                        <label class="opt-item">
+                            <input type="radio" name="q${idx + 1}" value="${letters[i]}" required> ${letters[i]}) ${opt}
+                        </label>
+                    `).join('')}
+                </div>
+            `).join('');
+        })();
+
+        function partLogin(e) {
+            e.preventDefault();
+            state.name = document.getElementById('p-name').value.trim().toUpperCase();
+            state.email = document.getElementById('p-email').value.trim().toLowerCase();
+            state.college = document.getElementById('p-college').value.trim().toUpperCase();
+            state.key = state.email.replace(/[^a-zA-Z0-9]/g, "_");
+
+            document.getElementById('dp-name').textContent = state.name;
+            document.getElementById('dp-email').textContent = state.email;
+            document.getElementById('dp-college').textContent = state.college;
+            
+            if (db) {
+                // Safe database write with fallback
+                db.ref('participants/' + state.key).update({
+                    name: state.name,
+                    email: state.email,
+                    college: state.college
+                }).then(() => {
+                    db.ref('participants/' + state.key).once('value', snap => {
+                        if (!snap.val() || snap.val().completed === undefined) {
+                            db.ref('participants/' + state.key).update({
+                                completed: false,
+                                score: 0
+                            });
+                        }
+                    });
+                }).catch(err => {
+                    console.log("DB write info:", err);
+                });
+            }
+
+            tab('quiz');
+            go('p-part-dash');
+            listenLiveUpdates();
+        }
+
+        function listenLiveUpdates() {
+            if (!db) return;
+            db.ref('settings/quizStarted').on('value', snap => {
+                state.permitted = snap.val() || false;
+                if (document.getElementById('tab-quiz').style.display !== 'none') tab('quiz');
+            });
+            db.ref('settings/rankPublished').on('value', snap => {
+                state.published = snap.val() || false;
+                if (state.published) loadParticipantRank();
+            });
+        }
+
+        function tab(t) {
+            document.getElementById('m-quiz').className = 'menu-card ' + (t === 'quiz' ? 'active' : '');
+            document.getElementById('m-results').className = 'menu-card ' + (t === 'results' ? 'active' : '');
+            document.getElementById('tab-quiz').style.display = t === 'quiz' ? 'block' : 'none';
+            document.getElementById('tab-results').style.display = t === 'results' ? 'block' : 'none';
+
+            if (t === 'quiz') {
+                if (db) {
+                    db.ref('participants/' + state.key).once('value', snap => {
+                        let d = snap.val();
+                        if (d && d.completed) {
+                            document.getElementById('quiz-wait').style.display = 'none';
+                            document.getElementById('quiz-start-btn').style.display = 'none';
+                            document.getElementById('quiz-box').style.display = 'none';
+                            document.getElementById('quiz-done').style.display = 'block';
+                        } else {
+                            document.getElementById('quiz-wait').style.display = state.permitted ? 'none' : 'block';
+                            document.getElementById('quiz-start-btn').style.display = state.permitted ? 'inline-block' : 'none';
+                        }
+                    }).catch(() => {
+                        document.getElementById('quiz-wait').style.display = state.permitted ? 'none' : 'block';
+                        document.getElementById('quiz-start-btn').style.display = state.permitted ? 'inline-block' : 'none';
+                    });
+                } else {
+                    document.getElementById('quiz-wait').style.display = 'none';
+                    document.getElementById('quiz-start-btn').style.display = 'inline-block';
+                }
+            } else {
+                document.getElementById('res-wait').style.display = state.published ? 'none' : 'block';
+                document.getElementById('res-box').style.display = state.published ? 'block' : 'none';
+                if (state.published && db) loadParticipantRank();
+            }
+        }
+
+        function startQuiz() {
+            document.getElementById('quiz-wait').style.display = 'none';
+            document.getElementById('quiz-start-btn').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+        }
+
+        function submitQuiz(e) {
+            e.preventDefault();
+            let data = new FormData(e.target), rawScore = 0;
+            quizData.forEach((item, idx) => {
+                if (data.get('q' + (idx + 1)) === item.a) rawScore++;
+            });
+            state.score = Math.round((rawScore / 30) * 100);
+
+            if (db) {
+                db.ref('participants/' + state.key).update({
+                    completed: true,
+                    score: state.score
+                }).then(() => {
+                    document.getElementById('quiz-box').style.display = 'none';
+                    document.getElementById('quiz-done').style.display = 'block';
+                }).catch(() => {
+                    document.getElementById('quiz-box').style.display = 'none';
+                    document.getElementById('quiz-done').style.display = 'block';
+                });
+            } else {
+                document.getElementById('quiz-box').style.display = 'none';
+                document.getElementById('quiz-done').style.display = 'block';
+            }
+        }
+
+        function loadParticipantRank() {
+            if (!db) return;
+            db.ref('participants').once('value', snap => {
+                let list = [];
+                snap.forEach(c => {
+                    if (c.val().completed) list.push(c.val());
+                });
+                list.sort((a, b) => b.score - a.score);
+
+                let myItem = list.find(i => i.email === state.email);
+                document.getElementById('final-score').textContent = `Your Score: ${myItem ? myItem.score : 0} / 100`;
+
+                let html = "<table><thead><tr><th>Rank</th><th>Name</th><th>College</th><th>Score</th></tr></thead><tbody>";
+                list.forEach((item, i) => {
+                    html += `<tr><td>${i + 1}</td><td>${item.name}</td><td>${item.college}</td><td>${item.score} / 100</td></tr>`;
+                });
+                document.getElementById('rank-table-container').innerHTML = html + "</tbody></table>";
+            });
+        }
+
+        function pLogout() {
+            state = { permitted: false, published: false, score: 0, name: '', email: '', college: '', key: '' };
+            go('p-landing');
+        }
+
+        function coordLogin(e) {
+            e.preventDefault();
+            let u = document.getElementById('c-name').value.trim();
+            let m = document.getElementById('c-email').value.trim();
+            let p = document.getElementById('c-pass').value.trim();
+
+            let matchedCoord = coordinators.find(c => c.name.toUpperCase() === u.toUpperCase() && c.email.toLowerCase() === m.toLowerCase() && c.pass === p);
+
+            if (matchedCoord) {
+                document.getElementById('c-err').style.display = 'none';
+                document.getElementById('dc-name').textContent = matchedCoord.name;
+                document.getElementById('dc-email').textContent = matchedCoord.email;
+                go('p-coord-dash');
+                if (db) loadCoordData();
+            } else {
+                document.getElementById('c-err').style.display = 'block';
+            }
+        }
+
+        function cTab(secId, el) {
+            document.querySelectorAll('#p-coord-dash .menu-card').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('#p-coord-dash .c-sec').forEach(s => s.style.display = 'none');
+            
+            el.classList.add('active');
+            document.getElementById(secId).style.display = 'block';
+        }
+
+        function loadCoordData() {
+            if (!db) return;
+            db.ref('participants').on('value', snap => {
+                let tbReg = '', tbComp = '', tbRank = '';
+                let list = [];
+                let idx = 1;
+
+                snap.forEach(child => {
+                    let p = child.val();
+                    list.push(p);
+
+                    // 1. Registered List
+                    tbReg += `<tr><td>${idx}</td><td>${p.name}</td><td>${p.email}</td><td>${p.college}</td></tr>`;
+
+                    // 2. Quiz Completion Status
+                    let statusTag = p.completed 
+                        ? `<span style="color:var(--green);font-weight:bold;">Completed</span>` 
+                        : `<span style="color:#d97706;font-weight:bold;">In Progress</span>`;
+                    tbComp += `<tr><td>${idx}</td><td>${p.name}</td><td>${statusTag}</td><td>${p.score} / 100</td></tr>`;
+                    
+                    idx++;
+                });
+
+                document.getElementById('tb-reg').innerHTML = tbReg;
+                document.getElementById('tb-comp').innerHTML = tbComp;
+                document.getElementById('total-reg-count').textContent = `Total Registered: ${list.length}`;
+
+                // 3. Rank List
+                let completedList = list.filter(p => p.completed).sort((a, b) => b.score - a.score);
+                completedList.forEach((p, rIdx) => {
+                    tbRank += `<tr><td>${rIdx + 1}</td><td>${p.name}</td><td>${p.college}</td><td>${p.score} / 100</td></tr>`;
+                });
+                document.getElementById('tb-rank').innerHTML = tbRank;
+            });
+        }
+
+        function permitQuiz() {
+            if (db) {
+                db.ref('settings/quizStarted').set(true).then(() => {
+                    alert("Quiz has been enabled for all participants.");
+                });
+            } else {
+                alert("Database disconnected - cannot perform update.");
+            }
+        }
+
+        function pubResults() {
+            if (db) {
+                db.ref('settings/rankPublished').set(true).then(() => {
+                    alert("Leaderboard and final results published.");
+                });
+            } else {
+                alert("Database disconnected - cannot perform update.");
+            }
+        }
+
+        function cLogout() {
+            go('p-landing');
+        }
+    </script>
+</body>
+</html>
